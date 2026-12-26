@@ -21,6 +21,7 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -831,7 +832,7 @@ public class SQLTemplates extends Templates {
     }
 
     private boolean isReservedWord(String identifier) {
-        return reservedWords.contains(identifier.toUpperCase());
+        return reservedWords.contains(identifier.toUpperCase(Locale.ROOT));
     }
 
     /**
