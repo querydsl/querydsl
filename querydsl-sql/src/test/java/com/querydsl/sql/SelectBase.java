@@ -1,6 +1,7 @@
 //CHECKSTYLERULE:OFF: FileLength
 /*
  * Copyright 2015, The Querydsl Team (http://www.querydsl.com/team)
+ * Copyright (c) 2026 Atlassian US, Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -1468,6 +1469,28 @@ public class SelectBase extends AbstractBaseTest {
             System.out.println(names.next());
         }
         names.close();
+    }
+
+    @Test
+    public void qBean_iterate_reuses_arguments() throws IOException {
+        final AtomicLong getArgsCalls = new AtomicLong();
+        QBean<Employee> projection = new QBean<Employee>(Employee.class, employee.id, employee.firstname) {
+            @Override
+            public List<Expression<?>> getArgs() {
+                getArgsCalls.incrementAndGet();
+                return super.getArgs();
+            }
+        };
+        SQLQuery<Employee> query = query().select(projection).from(employee).where(employee.id.eq(1));
+
+        try (CloseableIterator<Employee> results = query.iterate()) {
+            getArgsCalls.set(0); // Exclude argument access during query serialization.
+            Employee row = results.next();
+
+            assertEquals(Integer.valueOf(1), row.getId());
+            assertEquals("Mike", row.getFirstname());
+            assertEquals(1, getArgsCalls.get());
+        }
     }
 
     @Test
