@@ -1,5 +1,6 @@
 /*
  * Copyright 2015, The Querydsl Team (http://www.querydsl.com/team)
+ * Copyright (c) 2026 Atlassian US, Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -543,9 +544,10 @@ public abstract class AbstractSQLQuery<T, Q extends AbstractSQLQuery<T, Q>> exte
 
     private <RT> RT newInstance(FactoryExpression<RT> c, ResultSet rs, int offset)
         throws InstantiationException, IllegalAccessException, InvocationTargetException, SQLException {
-        Object[] args = new Object[c.getArgs().size()];
+        List<Expression<?>> expressions = c.getArgs();
+        Object[] args = new Object[expressions.size()];
         for (int i = 0; i < args.length; i++) {
-            args[i] = get(rs, c.getArgs().get(i), offset + i + 1, c.getArgs().get(i).getType());
+            args[i] = get(rs, expressions.get(i), offset + i + 1, expressions.get(i).getType());
         }
         return c.newInstance(args);
     }
